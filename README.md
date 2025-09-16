@@ -1,6 +1,6 @@
 # Push Notification Server
 
-FCM 푸시알림을 위한 간단한 Node.js 서버
+FCM 푸시알림을 위한 간단한 테스트용 Node.js 서버
 
 ## 설정
 

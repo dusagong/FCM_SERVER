@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FCM Push Notification Tester</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        button { background-color: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        .result { margin-top: 20px; padding: 15px; border-radius: 4px; }
+        .success { background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>FCM Push Notification Tester</h1>
+    
+    <div class="form-group">
+        <label for="token">FCM Token:</label>
+        <textarea id="token" rows="3" placeholder="FCM 토큰을 입력하세요"></textarea>
+    </div>
+    
+    <div class="form-group">
+        <label for="title">Title:</label>
+        <input type="text" id="title" placeholder="알림 제목">
+    </div>
+    
+    <div class="form-group">
+        <label for="body">Body:</label>
+        <textarea id="body" rows="2" placeholder="알림 내용"></textarea>
+    </div>
+    
+    <button onclick="sendNotification()">Send Notification</button>
+    
+    <div id="result"></div>
+
+    <script>
+        async function sendNotification() {
+            const token = document.getElementById('token').value;
+            const title = document.getElementById('title').value;
+            const body = document.getElementById('body').value;
+            
+            if (!token || !title || !body) {
+                showResult('모든 필드를 입력해주세요.', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/send-notification', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        token: token,
+                        title: title,
+                        body: body
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showResult(`알림이 성공적으로 전송되었습니다! Message ID: ${result.messageId}`, 'success');
+                } else {
+                    showResult(`Error: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showResult(`네트워크 오류: ${error.message}`, 'error');
+            }
+        }
+        
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = message;
+            resultDiv.className = `result ${type}`;
+        }
+    </script>
+</body>
+</html>
